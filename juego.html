@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Quest: Configurable</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.3s ease-out forwards; }
+        ::selection { background-color: #a855f7; color: white; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 font-sans pb-12 min-h-screen">
+
+    <!-- HEADER -->
+    <div class="bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 p-6 shadow-lg border-b border-slate-700">
+        <div class="max-w-4xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-400 mb-2 tracking-tight">
+                MATH QUEST
+            </h1>
+            <p class="text-slate-300 text-lg">El Combo Imposible (Investigación)</p>
+        </div>
+    </div>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 mt-6">
+        
+        <!-- COLUMNA IZQUIERDA: CONFIGURACIÓN -->
+        <div class="lg:col-span-5 space-y-6">
+            <div class="bg-slate-800/50 border border-slate-700 rounded-2xl p-6 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-500 to-purple-500"></div>
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <i data-lucide="settings" class="text-purple-400"></i> Reglas del Juego
+                </h2>
+                <p class="mb-4 text-slate-300 text-sm">Cambia los valores para investigar nuevos casos. <span class="text-slate-500 italic">(El tablero se reiniciará)</span></p>
+                
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between bg-slate-800 p-3 rounded-lg border border-slate-700">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-cyan-500/20 p-2 rounded-full"><i data-lucide="diamond" class="text-cyan-400 w-5 h-5"></i></div>
+                            <span class="font-bold text-cyan-400">Valor Diamante</span>
+                        </div>
+                        <input type="number" id="cfg-diamond" value="7" min="1" onchange="app.updateConfig()" class="w-16 bg-slate-900 border border-slate-600 rounded p-1 text-center text-white font-bold focus:border-cyan-400 outline-none">
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-800 p-3 rounded-lg border border-slate-700">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-amber-500/20 p-2 rounded-full"><i data-lucide="box" class="text-amber-400 w-5 h-5"></i></div>
+                            <span class="font-bold text-amber-400">Valor Pepita</span>
+                        </div>
+                        <input type="number" id="cfg-nugget" value="3" min="1" onchange="app.updateConfig()" class="w-16 bg-slate-900 border border-slate-600 rounded p-1 text-center text-white font-bold focus:border-amber-400 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2"><i data-lucide="trophy" class="text-yellow-400"></i> Tu Investigación</h3>
+                <div class="bg-slate-800 p-5 rounded-xl border border-slate-700">
+                    <p class="font-semibold text-purple-300 mb-2">Hipótesis</p>
+                    <p class="text-sm mb-2">Con los valores actuales... ¿Cuál es el número más alto imposible?</p>
+                    <input type="number" placeholder="Tu respuesta..." class="w-full bg-slate-900 border border-slate-600 rounded p-2 text-sm focus:border-purple-500 outline-none text-slate-200" />
+                </div>
+            </div>
+        </div>
+
+        <!-- COLUMNA DERECHA: SIMULADOR -->
+        <div class="lg:col-span-7 space-y-6">
+            <div class="bg-slate-800 border border-slate-600 rounded-2xl p-1 shadow-2xl">
+                <div class="bg-slate-900 rounded-xl p-6 relative">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl font-bold text-white flex items-center gap-2"><i data-lucide="calculator" class="text-green-400"></i> Simulador</h2>
+                        <button onclick="app.fullReset()" class="text-xs flex items-center gap-1 bg-red-900/30 hover:bg-red-900/50 text-red-300 border border-red-800/50 px-3 py-1 rounded transition-colors">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i> Reiniciar
+                        </button>
+                    </div>
+
+                    <div class="flex flex-col md:flex-row gap-6 items-start">
+                        <div class="w-full md:w-1/3 flex flex-col gap-3">
+                            <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 text-center relative">
+                                <div class="absolute top-2 right-2">
+                                    <button onclick="app.startNewSum()" class="text-xs flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-2 py-1 rounded transition-all shadow-lg active:scale-95" title="Nueva Suma">
+                                        <i data-lucide="rotate-ccw" class="w-3 h-3"></i> Nueva
+                                    </button>
+                                </div>
+                                <span class="text-slate-400 text-xs uppercase tracking-wider block mt-2">Suma Actual</span>
+                                <div id="score-display" class="text-5xl font-black text-white font-mono my-2">0</div>
+                            </div>
+
+                            <button onclick="app.addNugget()" class="group relative overflow-hidden bg-amber-600 hover:bg-amber-500 text-white p-4 rounded-lg font-bold flex items-center justify-between transition-all active:scale-95 shadow-lg shadow-amber-900/20 cursor-pointer">
+                                <span class="flex items-center gap-2"><i data-lucide="box" class="text-amber-200 w-5 h-5"></i> Pepita</span>
+                                <span id="btn-nugget-val" class="bg-black/20 px-2 py-1 rounded text-sm">+3</span>
+                            </button>
+
+                            <button onclick="app.addDiamond()" class="group relative overflow-hidden bg-cyan-600 hover:bg-cyan-500 text-white p-4 rounded-lg font-bold flex items-center justify-between transition-all active:scale-95 shadow-lg shadow-cyan-900/20 cursor-pointer">
+                                <span class="flex items-center gap-2"><i data-lucide="diamond" class="text-cyan-200 w-5 h-5"></i> Diamante</span>
+                                <span id="btn-diamond-val" class="bg-black/20 px-2 py-1 rounded text-sm">+7</span>
+                            </button>
+
+                            <div class="mt-4 bg-slate-950 rounded-lg p-2 h-32 overflow-y-auto border border-slate-800">
+                                <div id="history-list" class="space-y-1"></div>
+                            </div>
+                        </div>
+
+                        <div class="w-full md:w-2/3">
+                            <div id="grid-container" class="grid grid-cols-5 sm:grid-cols-8 gap-1"></div>
+                            <div class="mt-4 flex gap-4 justify-end">
+                                <button onclick="app.toggleSolution()" id="btn-solution" class="text-sm text-cyan-400 hover:text-cyan-300 underline underline-offset-4 flex items-center gap-1">
+                                    Revelar Solución
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TEORÍA PROTEGIDA -->
+            <div class="bg-slate-800/30 border border-slate-700 rounded-xl overflow-hidden">
+                <button onclick="app.toggleTheory()" class="w-full p-4 flex items-center justify-between bg-slate-800 hover:bg-slate-750 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <i id="lock-icon" data-lucide="lock" class="text-purple-400"></i>
+                        <span class="font-bold text-slate-200">Explicación Secreta (Dinámica)</span>
+                    </div>
+                    <i id="theory-chevron" data-lucide="chevron-down"></i>
+                </button>
+                
+                <div id="theory-container" class="hidden p-6 bg-slate-900/50 text-slate-300 border-t border-slate-700">
+                    <div id="theory-locked" class="flex flex-col items-center justify-center py-6 space-y-4 animate-fadeIn">
+                        <div class="bg-slate-800 p-4 rounded-full mb-2"><i data-lucide="lock" class="w-8 h-8 text-purple-400"></i></div>
+                        <h3 class="text-xl font-bold text-white">Acceso Restringido</h3>
+                        <div class="flex gap-2 w-full max-w-xs">
+                            <input id="input-code" type="text" placeholder="CONTRASEÑA" class="w-full bg-slate-950 border border-slate-700 rounded px-4 py-2 text-center font-mono tracking-widest uppercase focus:outline-none focus:border-purple-500 text-white" onkeydown="if(event.key==='Enter') app.verifyCode()">
+                            <button onclick="app.verifyCode()" class="bg-purple-600 hover:bg-purple-500 text-white px-4 rounded font-bold"><i data-lucide="key-round" class="w-5 h-5"></i></button>
+                        </div>
+                        <p id="code-error" class="text-red-400 text-sm font-bold hidden animate-pulse">Código incorrecto</p>
+                    </div>
+                    
+                    <div id="theory-content" class="hidden space-y-4 animate-fadeIn">
+                        <div class="bg-green-900/20 border border-green-900/50 p-3 rounded text-sm text-green-400 flex items-center gap-2 mb-4">
+                             <i data-lucide="unlock" class="w-4 h-4"></i> ¡Acceso concedido!
+                        </div>
+                        <div id="theory-dynamic-text"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const state = {
+            diamondVal: 7,
+            nuggetVal: 3,
+            maxGrid: 64,
+            currentScore: 0,
+            history: [],
+            unlockedNumbers: new Set(),
+            showSolution: false,
+            possibleSet: new Set([0]),
+            isTheoryUnlocked: false
+        };
+
+        function calculatePossibilities() {
+            state.possibleSet = new Set([0]);
+            let changed = true;
+            let i = 0;
+            // Limite de seguridad para bucles
+            while(changed && i < state.maxGrid * 2) {
+                changed = false;
+                i++;
+                for (let n = 0; n <= state.maxGrid; n++) {
+                    if (state.possibleSet.has(n)) {
+                        if (n + state.nuggetVal <= state.maxGrid && !state.possibleSet.has(n + state.nuggetVal)) {
+                            state.possibleSet.add(n + state.nuggetVal);
+                            changed = true;
+                        }
+                        if (n + state.diamondVal <= state.maxGrid && !state.possibleSet.has(n + state.diamondVal)) {
+                            state.possibleSet.add(n + state.diamondVal);
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+        
+        // Utilidad: MCD
+        function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+        const app = {
+            updateConfig: () => {
+                const d = parseInt(document.getElementById('cfg-diamond').value) || 1;
+                const n = parseInt(document.getElementById('cfg-nugget').value) || 1;
+                state.diamondVal = d;
+                state.nuggetVal = n;
+                // Actualizar UI botones
+                document.getElementById('btn-diamond-val').innerText = '+' + d;
+                document.getElementById('btn-nugget-val').innerText = '+' + n;
+                app.fullReset(); // Reiniciar al cambiar reglas
+            },
+            addNugget: () => app.addToScore(state.nuggetVal, 'nugget'),
+            addDiamond: () => app.addToScore(state.diamondVal, 'diamond'),
+            addToScore: (val, type) => {
+                state.currentScore += val;
+                state.history.push({ val, type, total: state.currentScore });
+                state.unlockedNumbers.add(state.currentScore);
+                renderUI();
+            },
+            startNewSum: () => { state.currentScore = 0; state.history = []; renderUI(); },
+            fullReset: () => {
+                state.currentScore = 0;
+                state.history = [];
+                state.unlockedNumbers.clear();
+                state.showSolution = false;
+                state.isTheoryUnlocked = false;
+                document.getElementById('input-code').value = '';
+                document.getElementById('theory-container').classList.add('hidden');
+                document.getElementById('theory-chevron').style.transform = 'rotate(0deg)';
+                calculatePossibilities(); // Recalcular con nuevos valores
+                renderUI();
+                renderTheoryState();
+            },
+            toggleSolution: () => {
+                state.showSolution = !state.showSolution;
+                document.getElementById('btn-solution').innerText = state.showSolution ? 'Ocultar Solución' : 'Revelar Solución';
+                renderGrid();
+            },
+            toggleTheory: () => {
+                const el = document.getElementById('theory-container');
+                const chevron = document.getElementById('theory-chevron');
+                if (el.classList.contains('hidden')) {
+                    el.classList.remove('hidden');
+                    chevron.style.transform = 'rotate(180deg)';
+                } else {
+                    el.classList.add('hidden');
+                    chevron.style.transform = 'rotate(0deg)';
+                }
+                renderTheoryState();
+            },
+            verifyCode: () => {
+                const input = document.getElementById('input-code');
+                const errorMsg = document.getElementById('code-error');
+                if (input.value.trim().toUpperCase() === 'FERMAT') {
+                    state.isTheoryUnlocked = true;
+                    errorMsg.classList.add('hidden');
+                    renderTheoryState();
+                } else {
+                    errorMsg.classList.remove('hidden');
+                }
+            }
+        };
+
+        function renderTheoryState() {
+            const lockedView = document.getElementById('theory-locked');
+            const unlockedView = document.getElementById('theory-content');
+            const lockIcon = document.getElementById('lock-icon');
+            
+            if (state.isTheoryUnlocked) {
+                lockedView.classList.add('hidden');
+                unlockedView.classList.remove('hidden');
+                lockIcon.setAttribute('data-lucide', 'unlock');
+                lockIcon.classList.remove('text-purple-400');
+                lockIcon.classList.add('text-green-400');
+                
+                // Generar Texto Dinámico
+                const A = state.nuggetVal;
+                const B = state.diamondVal;
+                const result = (A * B) - A - B;
+                const areCoprime = gcd(A, B) === 1;
+                
+                let html = `
+                    <p>Has usado: <strong>A = ${A}</strong> y <strong>B = ${B}</strong>.</p>
+                    <div class="bg-slate-800 p-4 rounded border border-slate-700 mt-4">
+                        <p class="font-mono text-sm text-purple-300 mb-2">FÓRMULA DE FROBENIUS</p>
+                        <p class="text-center py-2 text-xl font-bold text-white">(A × B) - A - B</p>
+                        <div class="text-center py-2 text-lg text-cyan-400 border-t border-slate-700 mt-2">
+                             (${A} × ${B}) - ${A} - ${B} = <strong>${result}</strong>
+                        </div>
+                    </div>
+                `;
+                
+                if (!areCoprime) {
+                    html = `<div class="bg-yellow-900/30 border border-yellow-700/50 p-3 rounded text-sm text-yellow-200 mb-4"><strong>Nota:</strong> ${A} y ${B} no son coprimos (comparten divisores). El resultado teórico es ${result}, pero visualmente verás infinitos huecos.</div>` + html;
+                }
+                
+                document.getElementById('theory-dynamic-text').innerHTML = html;
+
+            } else {
+                lockedView.classList.remove('hidden');
+                unlockedView.classList.add('hidden');
+                lockIcon.setAttribute('data-lucide', 'lock');
+                lockIcon.classList.remove('text-green-400');
+                lockIcon.classList.add('text-purple-400');
+            }
+            lucide.createIcons();
+        }
+
+        function renderGrid() {
+            const container = document.getElementById('grid-container');
+            container.innerHTML = '';
+            for (let num = 1; num <= state.maxGrid; num++) {
+                const isPossibleMath = state.possibleSet.has(num);
+                const isReachedGlobal = state.unlockedNumbers.has(num);
+                const isCurrentTarget = state.currentScore === num;
+                let classes = "aspect-square flex items-center justify-center rounded border transition-all duration-200 select-none text-sm relative ";
+                if (state.showSolution) {
+                    classes += isPossibleMath ? "bg-green-900/50 border-green-600 text-green-400 font-bold" : "bg-red-900/50 border-red-600 text-red-400 opacity-60";
+                } else {
+                    if (isCurrentTarget) classes += "bg-purple-600 border-purple-400 text-white font-bold animate-pulse scale-110 z-10 shadow-lg";
+                    else if (isReachedGlobal) classes += "bg-green-600 border-green-400 text-white font-bold";
+                    else classes += "bg-slate-800 border-slate-700 text-slate-500";
+                }
+                const div = document.createElement('div');
+                div.className = classes;
+                div.innerText = num;
+                container.appendChild(div);
+            }
+        }
+
+        function renderUI() {
+            document.getElementById('score-display').innerText = state.currentScore;
+            
+            const list = document.getElementById('history-list');
+            list.innerHTML = '';
+            if (state.history.length === 0) {
+                list.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-slate-600 italic text-xs pt-8">Sin movimientos</div>`;
+            } else {
+                [...state.history].reverse().forEach((item, idx) => {
+                    const div = document.createElement('div');
+                    div.className = "flex items-center justify-between text-xs bg-slate-800 p-2 rounded mb-1 border border-slate-700 animate-fadeIn";
+                    const iconColor = item.type === 'diamond' ? 'text-cyan-400' : 'text-amber-400';
+                    const iconName = item.type === 'diamond' ? 'diamond' : 'box';
+                    div.innerHTML = `<span class="text-slate-400">#${state.history.length - idx}</span><span class="flex items-center font-bold ${iconColor}"><i data-lucide="${iconName}" class="w-3 h-3 mr-1"></i> +${item.val}</span><span class="text-white font-mono">= ${item.total} pts</span>`;
+                    list.appendChild(div);
+                });
+            }
+            
+            renderGrid();
+            lucide.createIcons();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => { 
+            calculatePossibilities();
+            renderUI(); 
+        });
+    </script>
+</body>
+</html>
